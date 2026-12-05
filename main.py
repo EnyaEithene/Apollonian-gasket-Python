@@ -14,12 +14,20 @@ main
 - Initializes the figure, draws the initial three circles, and starts the
   interactive event loop.
 
+random_inner_circles
+- Generates two random circles inside a given enclosing circle, ensuring that they
+  are tangent to the enclosing circle and to each other.
+
+color_for_depth
+- Returns a color for a given depth level in the fractal generation, using
+  golden-ratio spacing to ensure distinct hues for neighboring depths.
+
 mousePressed
 - Processes a mouse‑press event. It receives the current processing queue,
-  the list of all circles, and the matplotlib axes. For each stored pair
-  of circles (c1, c2, c3) it computes new tangent circles via ``descartes``
-  and ``complexDescartes``. Validated circles are added to the queue and
-  drawn on the plot. The updated queue is returned for further processing.
+  the list of all circles, and the matplotlib axes. For each queued circle
+  triple and its generation depth, it computes new tangent circles via
+  ``descartes`` and ``complexDescartes``. Validated circles are colored by
+  depth, added to the queue, and drawn on the plot.
 
 Dependencies
 ------------
@@ -30,6 +38,7 @@ Dependencies
 - geometry: provides ``descartes`` and ``complexDescartes`` utilities
 """
 
+import colorsys
 import matplotlib.pyplot as plt
 import math
 import random
@@ -38,56 +47,12 @@ from circle import Circle, validate, isTangent
 from geometry import descartes, complexDescartes
 
 # Global variables
+random.seed(42)                     # Seed for reproducibility
 epsilon = 1e-6                      # Error 
 width = 800                         # Width and Height of canvas
 height = 600
-CMAP = plt.colormaps["plasma"]      # Colormap for the circles
 
-
-def mousePressed(queue, allCircles, axes):
-    """
-    Handles mouse press events by generating new circles tangent to existing ones.
-
-    Args:
-        queue (list): Queue of circle triples [c1, c2, c3] where c1, c2 and c3 are
-                    previously defined circles that define tangency points.
-        allCircles (list): List of all circles currently in the visual representation. 
-                        Used for validation and updating the processing queue.
-        axes (matplotlib.axes.Axes): The axes instance associated with the event with which the circles are drawn.
-
-    Returns:
-        list: A list of new circle‑triple entries [c1, c2, new_circle] generated from
-            the clicked region. Each entry is appended to a new queue for subsequent
-            processing.
-    """
-
-    nextQueue = []
-
-    for c1, c2, c3 in queue:
-        # Find the new circles using the newly found k4 curvature
-        k4 = descartes(c1, c2, c3)
-        newCircles = complexDescartes(c1, c2, c3, k4)
-
-        # We check that each circle is tangent with the circles we already have
-        # Draw them and add them to the queue if true
-        for newCircle in newCircles:
-            if validate(newCircle, [c1, c2, c3], allCircles, epsilon):
-                allCircles.append(newCircle)
-                color = CMAP((len(allCircles) % 100) / 99)
-                newCircle.draw(axes, color=color)
-
-                nextQueue.append([c1, c2, newCircle])
-                nextQueue.append([c1, c3, newCircle])
-                nextQueue.append([c2, c3, newCircle])
-
-    axes.figure.canvas.draw_idle()
-    return nextQueue 
-
-
-def main():
-    # ===== Randomly generating the first three circles =====
-    # c1 - Fixed enclosing circle
-    c1 = Circle(width / 2, height / 2, -1 / (width / 2))
+def random_inner_circles(c1):
     R = c1.radius
 
     # c2 - First circle inside c1
@@ -118,21 +83,95 @@ def main():
 
     x3 = c1.center.a + d3 * math.cos(angle3)
     y3 = c1.center.b + d3 * math.sin(angle3)
-
     c3 = Circle(x3, y3, 1 / r3)
+
+    return c2, c3
+
+
+def color_for_depth(depth):
+    """ Returns a color for a given depth level.
+     
+    Args:
+        depth (int): The depth level of the circle in the fractal generation.
+    
+    Returns:
+        tuple: RGB color values corresponding to the depth level.
+    """
+
+    # Golden-ratio spacing keeps neighboring depths in distinct hue regions.
+    hue = (depth * 0.6) % 1
+    return colorsys.hsv_to_rgb(hue, 0.75, 0.95)
+
+
+def mousePressed(queue, allCircles, axes):
+    """
+    Handles mouse press events by generating new circles tangent to existing ones.
+
+    Args:
+        queue (list): Queue of entries [c1, c2, c3, depth], where the circles
+                    define tangency points and depth is their generation level.
+        allCircles (list): List of all circles currently in the visual representation. 
+                        Used for validation and updating the processing queue.
+        axes (matplotlib.axes.Axes): The axes instance associated with the event with which the circles are drawn.
+
+    Returns:
+        list: New queue entries containing a circle triple and its generation depth.
+    """
+
+    nextQueue = []
+
+    for c1, c2, c3, depth in queue:
+        # Increment the depth for the new circles generated from this triple.
+        new_depth = depth + 1
+
+        # Find the new circles using the newly found k4 curvature
+        k4 = descartes(c1, c2, c3)
+        newCircles = complexDescartes(c1, c2, c3, k4)
+
+        # We check that each circle is tangent with the circles we already have
+        # Draw them and add them to the queue if true
+        for newCircle in newCircles:
+            if validate(newCircle, [c1, c2, c3], allCircles, epsilon):
+                allCircles.append(newCircle)
+                color = color_for_depth(new_depth)
+                newCircle.draw(axes, color=color)
+
+                nextQueue.append([c1, c2, newCircle, new_depth])
+                nextQueue.append([c1, c3, newCircle, new_depth])
+                nextQueue.append([c2, c3, newCircle, new_depth])
+
+    axes.figure.canvas.draw_idle()
+    return nextQueue 
+
+
+def main():
+    # ===== Randomly generating the first three circles =====
+    # The dimensions for the circles 
+    R = width / 2
+    cx, cy = width / 2, height / 2
+
+    # c1 - Fixed enclosing circle; has a positive radius, so the other circles are drawn inside it
+    # c2, c3 - Fixed circles outside c1
+    """ c1 = Circle(cx, cy, 1 / R)
+    c2 = Circle(cx + math.sqrt(3) * R, cy + R, 1 / R)
+    c3 = Circle(cx + math.sqrt(3) * R, cy - R, 1 / R) """
+
+    # c1 - Fixed enclosing circle; has a negative radius, so it is drawn outside the other circles
+    # c2, c3 - Randomly generated circles inside c1
+    c1 = Circle(cx, cy, -1 / R)
+    c2, c3 = random_inner_circles(c1)
 
     # ===== Finding the circles based on the fractal rules =====
     # Setup for multiple circles
     allCircles = [c1, c2, c3]
-    queue = [[c1,c2,c3]]
+    queue = [[c1, c2, c3, 0]]
 
     # Create one figure for all circles
     figure, axes = plt.subplots()
 
     # Draw every circle on the same axes (the first three circles)
-    for i, circle in enumerate(allCircles):
-        color = CMAP(i / max(1, len(allCircles) - 1))
-        circle.draw(axes, color=color)
+    for circle in allCircles:
+        circle.draw(axes, color=color_for_depth(0))
 
     # ===== Drawing the rest of the circles =====
     # Configure the plot
