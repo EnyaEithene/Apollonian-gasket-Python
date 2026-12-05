@@ -5,19 +5,21 @@ This project generates an interactive visualization of the Apollonian gasket fra
 It's a program that was rewritten in Python using the video made by The Coding Train at [Challenge #182 - Apollonian Gasket](https://thecodingtrain.com/challenges/182-apollonian-gasket).
 AI was used to help with translating certain JavaScript functions and to add comments throughout the code.
 
-![](https://github.com/EnyaEithene/Apollonian-gasket-Python/blob/master/Documentation/Apollonian%20Gasket.gif)
 Images of the Apollonian Gasket iterations (fixed outside circles)
 
-![](https://github.com/EnyaEithene/Apollonian-gasket-Python/blob/master/Documentation/Apollonian%20Gasket_randomized.gif)
+<img src="/Documentation/Apollonian%20Gasket.gif" width=auto height="600"/>
+
 Images of the Apollonian Gasket iterations (randomized inner circles with seed 42)
+
+<img src="/Documentation/Apollonian%20Gasket_randomized.gif" width=auto height="600"/>
 
 ## Table of Contents
 
-1. [Overview](file:///tmp/.mount_AnythiSKPaff/resources/app.asar/dist/index.html#overview)
-2. [Installation](file:///tmp/.mount_AnythiSKPaff/resources/app.asar/dist/index.html#installation)
-3. [Usage](file:///tmp/.mount_AnythiSKPaff/resources/app.asar/dist/index.html#usage)
-4. [Structure](file:///tmp/.mount_AnythiSKPaff/resources/app.asar/dist/index.html#structure)
-5. [Dependencies](file:///tmp/.mount_AnythiSKPaff/resources/app.asar/dist/index.html#dependencies)
+1. [Overview](#overview)
+2. [Installation](#installation)
+3. [Usage](#usage)
+4. [Structure](#structure)
+5. [Dependencies](#dependencies)
 
 ## Overview
 
@@ -29,23 +31,23 @@ To run this project, you’ll need to have Python and the required libraries ins
 
 1. **Clone the repository:**
     
-    ```bash
-    git clone https://github.com/EnyaEithene/Apollonian-gasket_Python.git
-    cd Apollonian-gasket_Python
-    ```
+```bash
+git clone https://github.com/EnyaEithene/Apollonian-gasket_Python.git
+cd Apollonian-gasket_Python
+```
     
 2. **Set up a virtual environment (optional but recommended):**
     
-    ```bash
-    python -m venv venv
-    source venv/bin/activate
-    ```
+```bash
+python -m venv venv
+source venv/bin/activate
+```
     
 3. **Install the dependencies:**
     
-    ```bash
-    pip install matplotlib
-    ```
+```bash
+pip install matplotlib
+```
     
 
 ## Usage
@@ -53,7 +55,7 @@ To run this project, you’ll need to have Python and the required libraries ins
 Run the project using the following command:
 
 ```bash
-	python main.py
+python main.py
 ```
 
 A window will open displaying three initial circles. Click anywhere within the window to generate new tangent circles, allowing you to interactively explore the fractal’s growth.
