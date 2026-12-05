@@ -5,8 +5,11 @@ This project generates an interactive visualization of the Apollonian gasket fra
 It's a program that was rewritten in Python using the video made by The Coding Train at [Challenge #182 - Apollonian Gasket](https://thecodingtrain.com/challenges/182-apollonian-gasket).
 AI was used to help with translating certain JavaScript functions and to add comments throughout the code.
 
-![[Documentation/Apollonian Gasket.gif]]
-Images of the Apollonian Gasket iterations
+![](https://github.com/EnyaEithene/Apollonian-gasket-Python/blob/master/Documentation/Apollonian%20Gasket.gif)
+Images of the Apollonian Gasket iterations (fixed outside circles)
+
+![](https://github.com/EnyaEithene/Apollonian-gasket-Python/blob/master/Documentation/Apollonian%20Gasket_randomized.gif)
+Images of the Apollonian Gasket iterations (randomized inner circles with seed 42)
 
 ## Table of Contents
 
@@ -27,15 +30,15 @@ To run this project, you’ll need to have Python and the required libraries ins
 1. **Clone the repository:**
     
     ```bash
-    git clone https://github.com/your-repo/apollonian-gasket.git
-    cd apollonian-gasket
+    git clone https://github.com/EnyaEithene/Apollonian-gasket_Python.git
+    cd Apollonian-gasket_Python
     ```
     
 2. **Set up a virtual environment (optional but recommended):**
     
     ```bash
     python -m venv venv
-    source venv/bin/activate  # On Windows use `venv\Scripts\activate`
+    source venv/bin/activate
     ```
     
 3. **Install the dependencies:**
