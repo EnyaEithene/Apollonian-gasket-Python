@@ -29,12 +29,7 @@ The Apollonian gasket is a fascinating fractal that arises from a simple geometr
 
 To run this project, you’ll need to have Python and the required libraries installed. It’s recommended to use a virtual environment.
 
-1. **Clone the repository:**
-    
-```bash
-git clone https://github.com/EnyaEithene/Apollonian-gasket_Python.git
-cd Apollonian-gasket_Python
-```
+1. **Download the latest release and unzip it inside a folder**
     
 2. **Set up a virtual environment (optional but recommended):**
     
@@ -49,7 +44,6 @@ source venv/bin/activate
 pip install matplotlib
 ```
     
-
 ## Usage
 
 Run the project using the following command:
