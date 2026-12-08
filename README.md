@@ -41,7 +41,7 @@ source venv/bin/activate
 3. **Install the dependencies:**
     
 ```bash
-pip install matplotlib
+pip install matplotlib numpy scipy
 ```
     
 ## Usage
