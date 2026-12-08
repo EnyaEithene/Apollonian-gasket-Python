@@ -38,19 +38,21 @@ Dependencies
 - geometry: provides ``descartes`` and ``complexDescartes`` utilities
 """
 
-import colorsys
 import matplotlib.pyplot as plt
 import math
 import random
 
-from circle import Circle, validate, isTangent
-from geometry import descartes, complexDescartes, curvature_counting
+from circle import Circle, validate, isTangent, color_for_depth
+from geometry import descartes, complexDescartes
+from hausdorff import curvature_counting
+from generation import generate_gasket, mousePressed
 
 # Global variables
 random.seed(42)                     # Seed for reproducibility
 epsilon = 1e-6                      # Error 
-width = 800                         # Width and Height of canvas
-height = 600
+width = 1600                         # Width and Height of canvas
+height = 1400
+max_depth = 100                      # Depth of fractal generation
 
 def random_inner_circles(c1):
     R = c1.radius
@@ -88,78 +90,33 @@ def random_inner_circles(c1):
     return c2, c3
 
 
-def color_for_depth(depth):
-    """ Returns a color for a given depth level.
-     
-    Args:
-        depth (int): The depth level of the circle in the fractal generation.
-    
-    Returns:
-        tuple: RGB color values corresponding to the depth level.
-    """
-
-    # Golden-ratio spacing keeps neighboring depths in distinct hue regions.
-    hue = (depth * 0.6) % 1
-    return colorsys.hsv_to_rgb(hue, 0.75, 0.95)
-
-
-def mousePressed(queue, allCircles, axes):
-    """
-    Handles mouse press events by generating new circles tangent to existing ones.
-
-    Args:
-        queue (list): Queue of entries [c1, c2, c3, depth], where the circles
-                    define tangency points and depth is their generation level.
-        allCircles (list): List of all circles currently in the visual representation. 
-                        Used for validation and updating the processing queue.
-        axes (matplotlib.axes.Axes): The axes instance associated with the event with which the circles are drawn.
-
-    Returns:
-        list: New queue entries containing a circle triple and its generation depth.
-    """
-
-    nextQueue = []
-
-    for c1, c2, c3, depth in queue:
-        # Increment the depth for the new circles generated from this triple.
-        new_depth = depth + 1
-
-        # Find the new circles using the newly found k4 curvature
-        k4 = descartes(c1, c2, c3)
-        newCircles = complexDescartes(c1, c2, c3, k4)
-
-        # We check that each circle is tangent with the circles we already have
-        # Draw them and add them to the queue if true
-        for newCircle in newCircles:
-            if validate(newCircle, [c1, c2, c3], allCircles, epsilon):
-                allCircles.append(newCircle)
-                color = color_for_depth(new_depth)
-                newCircle.draw(axes, color=color)
-
-                nextQueue.append([c1, c2, newCircle, new_depth])
-                nextQueue.append([c1, c3, newCircle, new_depth])
-                nextQueue.append([c2, c3, newCircle, new_depth])
-
-    axes.figure.canvas.draw_idle()
-    return nextQueue 
-
-
 def main():
     # ===== Randomly generating the first three circles =====
     # The dimensions for the circles 
     R = width / 2
     cx, cy = width / 2, height / 2
 
-    # c1 - Fixed enclosing circle; has a positive radius, so the other circles are drawn inside it
-    # c2, c3 - Fixed circles outside c1
-    c1 = Circle(cx, cy, 1 / R)
-    c2 = Circle(cx + math.sqrt(3) * R, cy + R, 1 / R)
-    c3 = Circle(cx + math.sqrt(3) * R, cy - R, 1 / R)
+    circleOption = input("Do you want to use the default circle configuration (D) or generate random inner circles (R)? [D/R]: ").strip().upper()
 
-    # c1 - Fixed enclosing circle; has a negative radius, so it is drawn outside the other circles
-    # c2, c3 - Randomly generated circles inside c1
-    """ c1 = Circle(cx, cy, -1 / R)
-    c2, c3 = random_inner_circles(c1) """
+    # Invalid option handling
+    if circleOption not in ['D', 'R']:
+        print("Invalid option. Please enter 'D' for default or 'R' for random.")
+        return
+
+    # Default configuration: fixed enclosing circle and two fixed circles outside it
+    if circleOption == 'D':
+        # c1 - Fixed enclosing circle; has a positive radius, so the other circles are drawn inside it
+        # c2, c3 - Fixed circles outside c1
+        c1 = Circle(cx, cy, 1 / R)
+        c2 = Circle(cx + math.sqrt(3) * R, cy + R, 1 / R)
+        c3 = Circle(cx + math.sqrt(3) * R, cy - R, 1 / R)
+
+    # Random configuration: fixed enclosing circle and two random circles inside it
+    if circleOption == 'R':
+        # c1 - Fixed enclosing circle; has a negative radius, so it is drawn outside the other circles
+        # c2, c3 - Randomly generated circles inside c1
+        c1 = Circle(cx, cy, -1 / R)
+        c2, c3 = random_inner_circles(c1)
 
     # ===== Finding the circles based on the fractal rules =====
     # Setup for multiple circles
@@ -180,39 +137,75 @@ def main():
     axes.set_ylim(0, height)
     axes.set_title("Apollonian gasket")
 
+    generationOption = input("Do you want to generate the gasket automatically (A) or manually (M)? [A/M]: ").strip().upper()
+
+    # Invalid option handling
+    if generationOption not in ['A', 'M']:
+        print("Invalid option. Please enter 'A' for automatic or 'M' for manual.")
+        return
+
     # Create circles on mouse click
-    def on_mouse_press(event):
-        nonlocal queue
+    if generationOption == 'M':
+   
+        def on_mouse_press(event):
+            nonlocal queue
 
-        if event.inaxes == axes:
-            queue = mousePressed(queue, allCircles, axes)
+            if event.inaxes == axes:
+                queue = mousePressed(queue, allCircles, axes, epsilon)
 
-    figure.canvas.mpl_connect(
-        "button_press_event",
-        on_mouse_press
-    )
+        figure.canvas.mpl_connect(
+            "button_press_event",
+            on_mouse_press
+        )
 
-    # Show plot
-    plt.show()
+    # Generate circles automatically
+    if generationOption == 'A':
+        print("\n===== Apollonian Gasket generation =====",width,"x",height,"canvas =====")
+        allCircles, dimension_history = generate_gasket(
+            queue,
+            allCircles,
+            epsilon,
+            max_depth,
+            axes
+        )
 
-    # ===== Estimate Hausdorff dimension =====
-    if len(allCircles) >= 10:
+        # ===== Print dimension history =====
 
+        print("\n===== Hausdorff Dimension History =====",width,"x",height,"canvas =====")
+
+        print(
+            f"{'Generation':<12}"
+            f"{'Circles':<15}"
+            f"{'Dimension':<20}"
+            f"{'R²':<15}"
+        )
+
+        print("-" * 62)
+
+        for entry in dimension_history:
+            print(
+                f"{entry['generation']:<12}"
+                f"{entry['num_circles']:<15}"
+                f"{entry['dimension']:<20.8f}"
+                f"{entry['r_squared']:<15.8f}"
+            )
+
+        # ===== Plot linear regression for the final generation =====
         results = curvature_counting(
             allCircles,
             num_thresholds=100,
             fit_start=0.2,
-            fit_end=0.9
+            fit_end=0.9,
+            plot=True
         )
 
-        print("\n===== Curvature Counting Results =====")
-        print(f"Number of circles: {results['num_circles']}")
+        print("\n===== Final Results =====")
         print(f"Hausdorff dimension: {results['dimension']:.8f}")
         print(f"R²: {results['r_squared']:.8f}")
         print(f"Standard error: {results['stderr']:.8f}")
 
-    else:
-        print("Not enough circles for dimension estimation.")
+    # Show plot
+    plt.show()
 
 if __name__ == "__main__":
     main()

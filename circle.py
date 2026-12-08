@@ -31,9 +31,11 @@ validate(c4, triplet, allCircles, epsilon)
     Validate a new circle against a triplet of existing circles and all circles in the scene.
 """
 
-from complex_number import Complex_number
 import matplotlib.pyplot as plt
 import math
+import colorsys
+
+from complex_number import Complex_number
 
 class Circle:
     def __init__(self, x, y, curvature):
@@ -137,3 +139,16 @@ def validate(c4, triplet, allCircles, epsilon=1e-6):
     # Require tangency with all three circles
     return all(isTangent(c4, circle, epsilon) for circle in triplet)
 
+def color_for_depth(depth):
+    """ Returns a color for a given depth level.
+     
+    Args:
+        depth (int): The depth level of the circle in the fractal generation.
+    
+    Returns:
+        tuple: RGB color values corresponding to the depth level.
+    """
+
+    # Golden-ratio spacing keeps neighboring depths in distinct hue regions.
+    hue = (depth * 0.6) % 1
+    return colorsys.hsv_to_rgb(hue, 0.75, 0.95)
