@@ -44,7 +44,7 @@ import math
 import random
 
 from circle import Circle, validate, isTangent
-from geometry import descartes, complexDescartes
+from geometry import descartes, complexDescartes, curvature_counting
 
 # Global variables
 random.seed(42)                     # Seed for reproducibility
@@ -152,14 +152,14 @@ def main():
 
     # c1 - Fixed enclosing circle; has a positive radius, so the other circles are drawn inside it
     # c2, c3 - Fixed circles outside c1
-    """ c1 = Circle(cx, cy, 1 / R)
+    c1 = Circle(cx, cy, 1 / R)
     c2 = Circle(cx + math.sqrt(3) * R, cy + R, 1 / R)
-    c3 = Circle(cx + math.sqrt(3) * R, cy - R, 1 / R) """
+    c3 = Circle(cx + math.sqrt(3) * R, cy - R, 1 / R)
 
     # c1 - Fixed enclosing circle; has a negative radius, so it is drawn outside the other circles
     # c2, c3 - Randomly generated circles inside c1
-    c1 = Circle(cx, cy, -1 / R)
-    c2, c3 = random_inner_circles(c1)
+    """ c1 = Circle(cx, cy, -1 / R)
+    c2, c3 = random_inner_circles(c1) """
 
     # ===== Finding the circles based on the fractal rules =====
     # Setup for multiple circles
@@ -194,6 +194,25 @@ def main():
 
     # Show plot
     plt.show()
+
+    # ===== Estimate Hausdorff dimension =====
+    if len(allCircles) >= 10:
+
+        results = curvature_counting(
+            allCircles,
+            num_thresholds=100,
+            fit_start=0.2,
+            fit_end=0.9
+        )
+
+        print("\n===== Curvature Counting Results =====")
+        print(f"Number of circles: {results['num_circles']}")
+        print(f"Hausdorff dimension: {results['dimension']:.8f}")
+        print(f"R²: {results['r_squared']:.8f}")
+        print(f"Standard error: {results['stderr']:.8f}")
+
+    else:
+        print("Not enough circles for dimension estimation.")
 
 if __name__ == "__main__":
     main()
